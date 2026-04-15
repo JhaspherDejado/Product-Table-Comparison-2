@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Product Table Comparison</title>
+
+<style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #eaf1f8;
+  text-align: center;
+  padding: 20px;
+  color: #1e293b;
+}
+
+h2 { color: #1d4ed8; }
+h3 { color: #334155; }
+
+input {
+  margin: 5px;
+  padding: 8px;
+  border: 1px solid #93c5fd;
+  border-radius: 6px;
+}
+
+button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  margin: 5px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover { background: #1e40af; }
+
+table {
+  margin: 20px auto;
+  border-collapse: collapse;
+  width: 75%;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+th {
+  background: #1e40af;
+  color: white;
+  padding: 10px;
+}
+
+td {
+    padding: 10px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+tr:nth-child(even) { background: #f1f5f9; }
+tr:hover { background: #dbeafe; }
+
+.delete-btn {
+    background: #ef4444;
+}
+.delete-btn:hover {
+    background: #dc2626;
+}
+
+#methodUsed {
+    margin-top: 10px;
+    font-weight: bold;
+    color: #1d4ed8;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Product Table Comparison 2</h2>
+
+<h3>Add Product</h3>
+<input type="text" id="inputName" placeholder="e.g. Laptop">
+<input type="number" id="inputPrice" placeholder="e.g. 45000">
+<input type="text" id="inputCategory" placeholder="e.g. Electronics">
+<br>
+
+<button onclick="handleAdd('innerHTML')">Add (innerHTML)</button>
+<button onclick="handleAdd('DOM')">Add (DOM)</button>
+
+<br><br>
+
+<button onclick="loadTable('innerHTML')">Load innerHTML</button>
+<button onclick="loadTable('DOM')">Load DOM</button>
+<button onclick="clearTable()">Clear</button>
+<button onclick="performanceTest()">Run Performance Test</button>
+
+<table>
+<thead>
+<tr>
+<th>Product Name</th>
+<th>Price</th>
+<th>Category</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+
+<p id="methodUsed"></p>
+
+<script>
+let productList = [
+    { name: "Laptop", price: 45000, category: "Electronics" },
+    { name: "Phone", price: 20000, category: "Electronics" }
+];
+
+// GET INPUTS
+function getInputs() {
+    const name = document.getElementById("inputName").value;
+    const price = document.getElementById("inputPrice").value;
+    const category = document.getElementById("inputCategory").value;
+
+    if (!name || !price || !category) {
+    alert("Please fill all fields!");
+    return null;
+    }
+
+    return { name, price, category };
+}
+
+// CLEAR INPUTS
+function clearInputs() {
+    document.getElementById("inputName").value = "";
+    document.getElementById("inputPrice").value = "";
+    document.getElementById("inputCategory").value = "";
+}
+
+// LOAD TABLE
+function loadTable(method) {
+    const tbody = document.getElementById("tableBody");
+    tbody.innerHTML = "";
+
+    if (method === "innerHTML") {
+    let rows = "";
+
+    productList.forEach((p, index) => {
+        rows += `
+        <tr>
+            <td>${p.name}</td>
+            <td>${p.price}</td>
+            <td>${p.category}</td>
+            <td><button class="delete-btn" onclick="deleteProduct(${index}, '${method}')">Delete</button></td>
+        </tr>
+        `;
+    });
+
+    tbody.innerHTML = rows;
+
+    } else {
+        productList.forEach((p, index) => {
+        const row = document.createElement("tr");
+
+        const td1 = document.createElement("td");
+        td1.textContent = p.name;
+
+        const td2 = document.createElement("td");
+        td2.textContent = p.price;
+
+        const td3 = document.createElement("td");
+        td3.textContent = p.category;
+
+        const td4 = document.createElement("td");
+        const btn = document.createElement("button");
+        btn.textContent = "Delete";
+        btn.className = "delete-btn";
+        btn.onclick = () => deleteProduct(index, method);
+
+        td4.appendChild(btn);
+
+        row.appendChild(td1);
+        row.appendChild(td2);
+        row.appendChild(td3);
+        row.appendChild(td4);
+
+        tbody.appendChild(row);
+        });
+    }
+
+    document.getElementById("methodUsed").innerText = "Method Used: " + method;
+}
+
+// ADD PRODUCT
+function handleAdd(method) {
+    const data = getInputs();
+    if (!data) return;
+
+    productList.push(data);
+    loadTable(method);
+    clearInputs();
+}
+
+// DELETE PRODUCT
+function deleteProduct(index, method) {
+    productList.splice(index, 1);
+    loadTable(method);
+}
+
+// CLEAR TABLE
+function clearTable() {
+    document.getElementById("tableBody").innerHTML = "";
+    document.getElementById("methodUsed").innerText = "";
+}
+
+// PERFORMANCE TEST (100 rows)
+function performanceTest() {
+    productList = [];
+
+    for (let i = 1; i <= 100; i++) {
+        productList.push({
+        name: "Product " + i,
+        price: i * 10,
+        category: "Test"
+        });
+    }
+
+    console.time("innerHTML");
+    loadTable("innerHTML");
+    console.timeEnd("innerHTML");
+
+    console.time("DOM");
+    loadTable("DOM");
+    console.timeEnd("DOM");
+}
+/* 
+Reflection Questions: 
+    1. Which method is easier to implement? Why? 
+    2. Which method is safer? Explain. 
+    3. In what scenarios would you prefer direct DOM manipulation? 
+    4. What problems can arise when overusing innerHTML?
+
+
+    1. Which method is easier to implement? Why?
+
+        The innerHTML method is easier because you can write everything
+        in one line using HTML format. 
+        It is simple and needs less code, so it is faster to use.
+
+    2. Which method is safer? Explain.
+
+        The Direct DOM method is safer because it uses textContent. 
+        This means it treats input as plain text and does not run scripts.
+        But innerHTML is not safe because it can run harmful code like scripts.
+
+    3. In what scenarios would you prefer direct DOM manipulation?
+
+        I would use Direct DOM when:
+
+        Getting input from users
+        Making secure applications
+        Updating only small parts of the page
+        Because it is safer and more controlled.
+
+    4. What problems can arise when overusing innerHTML?
+
+        Using too much innerHTML can cause
+        Security problems (like hacking)
+        Slower performance if used many times
+        It removes events (like button clicks)
+        Hard to manage in big projects
+*/
+</script>
+
+</body>
+</html>
+
